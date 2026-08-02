@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!--
+  Manager dashboard shell.
+  ManagerDashboardController swaps sub-views into the center pane.
+-->
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity"
+            minHeight="680.0" minWidth="1000.0"
+            prefHeight="680.0" prefWidth="1000.0"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cafeteriaapp.resources.controllers.ManagerDashboardController">
+
+   <!-- ─── Top bar ─── -->
+   <top>
+      <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="1000.0"
+            style="-fx-background-color: #1a1a2e;" spacing="12.0">
+         <padding><Insets left="20.0" right="20.0" /></padding>
+         <FontAwesomeIconView glyphName="COFFEE" fill="WHITE" size="22.0" />
+         <Label text="PAU Cafeteria — Manager" textFill="WHITE" HBox.hgrow="ALWAYS">
+            <font><Font name="System Bold" size="16.0" /></font>
+         </Label>
+      </HBox>
+   </top>
+
+   <!-- ─── Left navigation sidebar ─── -->
+   <left>
+      <VBox prefWidth="180.0" spacing="4.0"
+            style="-fx-background-color: #12122a;">
+         <padding><Insets top="20.0" /></padding>
+
+         <!-- Menu Management -->
+         <HBox fx:id="menuMgmtRow" alignment="CENTER_LEFT" spacing="10.0"
+               styleClass="manager-nav-item"
+               onMouseClicked="#handleMenuMgmtBtn">
+            <padding><Insets bottom="10.0" left="20.0" right="10.0" top="10.0" /></padding>
+            <FontAwesomeIconView fx:id="menuMgmtBtn" glyphName="LIST" fill="#FFFFFF" size="16.0" />
+            <Label text="Menu Items" textFill="WHITE" style="-fx-font-size: 13px;" />
+         </HBox>
+
+         <!-- Orders Management -->
+         <HBox alignment="CENTER_LEFT" spacing="10.0"
+               styleClass="manager-nav-item"
+               onMouseClicked="#handleOrdersMgmtBtn">
+            <padding><Insets bottom="10.0" left="20.0" right="10.0" top="10.0" /></padding>
+            <FontAwesomeIconView fx:id="ordersMgmtBtn" glyphName="SHOPPING_CART" fill="#888888" size="16.0" />
+            <Label text="Orders" textFill="#888888" style="-fx-font-size: 13px;" />
+         </HBox>
+
+         <!-- Spacer -->
+         <VBox VBox.vgrow="ALWAYS" />
+
+         <!-- Logout at the bottom -->
+         <HBox alignment="CENTER_LEFT" spacing="10.0"
+               styleClass="manager-nav-item"
+               onMouseClicked="#handleLogout">
+            <padding><Insets bottom="14.0" left="20.0" right="10.0" top="14.0" /></padding>
+            <FontAwesomeIconView fx:id="logoutBtn" glyphName="SIGN_OUT" fill="#888888" size="16.0" />
+            <Label text="Logout" textFill="#888888" style="-fx-font-size: 13px;" />
+         </HBox>
+      </VBox>
+   </left>
+
+   <!-- ─── Main content area ─── -->
+   <center>
+      <Pane fx:id="centerPane" prefHeight="600.0" prefWidth="820.0"
+            BorderPane.alignment="CENTER" />
+   </center>
+
+</BorderPane>

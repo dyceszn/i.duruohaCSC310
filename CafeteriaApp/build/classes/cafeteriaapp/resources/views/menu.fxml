@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!--
+  Full-page menu browser.
+  MenuController loads items from the DB, supports search and category filtering,
+  and lets the user add items to the shared Cart singleton.
+-->
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity"
+            minHeight="-Infinity" minWidth="-Infinity"
+            prefHeight="660.0" prefWidth="860.0"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cafeteriaapp.resources.controllers.MenuController">
+
+   <!-- ─── Header (dark bar) ─── -->
+   <top>
+      <VBox prefWidth="860.0" style="-fx-background-color: #1a1a2e;" BorderPane.alignment="CENTER">
+
+         <!-- Row 1: Back button, title, Cart button -->
+         <HBox alignment="CENTER_LEFT" prefHeight="48.0" spacing="12.0">
+            <padding><Insets left="16.0" right="16.0" top="8.0" /></padding>
+
+            <!-- Back arrow -->
+            <FontAwesomeIconView fill="WHITE" glyphName="ARROW_LEFT" size="18.0"
+                                 onMouseClicked="#handleBack" style="-fx-cursor: hand;" />
+
+            <Label alignment="CENTER" maxWidth="1.7976931348623157E308"
+                   prefHeight="35.0" text="Menu" textFill="WHITE">
+               <font><Font size="22.0" /></font>
+               <HBox.margin><Insets left="4.0" /></HBox.margin>
+            </Label>
+
+            <!-- Spacer -->
+            <HBox HBox.hgrow="ALWAYS" />
+
+            <!-- Cart button with item count badge -->
+            <StackPane onMouseClicked="#handleViewCart" style="-fx-cursor: hand;">
+               <FontAwesomeIconView fill="WHITE" glyphName="SHOPPING_CART" size="22.0" />
+               <Label fx:id="cartCountLabel"
+                      style="-fx-background-color: #FF6B35; -fx-background-radius: 10;
+                             -fx-text-fill: white; -fx-font-size: 10px;
+                             -fx-padding: 1 4 1 4; -fx-font-weight: bold;"
+                      visible="false"
+                      StackPane.alignment="TOP_RIGHT">
+                  <StackPane.margin><Insets right="-4.0" top="-4.0" /></StackPane.margin>
+               </Label>
+            </StackPane>
+            <HBox.margin><Insets right="4.0" /></HBox.margin>
+         </HBox>
+
+         <!-- Row 2: Search field -->
+         <StackPane prefHeight="50.0" prefWidth="860.0">
+            <padding><Insets left="50.0" right="50.0" /></padding>
+            <TextField fx:id="searchField"
+                       prefHeight="37.0" prefWidth="760.0"
+                       promptText="Search menu..."
+                       onKeyReleased="#handleSearch"
+                       style="-fx-padding: 6 6 6 36;" />
+            <FontAwesomeIconView glyphName="SEARCH" StackPane.alignment="CENTER_LEFT">
+               <StackPane.margin><Insets left="60.0" /></StackPane.margin>
+            </FontAwesomeIconView>
+         </StackPane>
+
+         <!-- Row 3: Category filter buttons (built dynamically in controller) -->
+         <HBox fx:id="categoryFilterBox" spacing="8.0" prefHeight="42.0">
+            <padding><Insets bottom="6.0" left="16.0" right="16.0" top="6.0" /></padding>
+         </HBox>
+
+      </VBox>
+   </top>
+
+   <!-- ─── Scrollable menu list ─── -->
+   <center>
+      <ScrollPane fitToWidth="true" BorderPane.alignment="CENTER">
+         <BorderPane.margin>
+            <Insets bottom="10.0" left="16.0" right="16.0" top="10.0" />
+         </BorderPane.margin>
+         <content>
+            <VBox fx:id="menuListContainer" prefWidth="800.0" spacing="4.0">
+               <padding><Insets right="8.0" /></padding>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+
+</BorderPane>

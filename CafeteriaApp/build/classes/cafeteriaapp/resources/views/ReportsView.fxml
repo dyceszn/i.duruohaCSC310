@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!--
+  Order history sub-view loaded inside the customer dashboard center pane.
+  OrderHistoryController populates the table and detail area from the DB.
+-->
+<BorderPane prefHeight="600.0" prefWidth="880.0"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cafeteriaapp.resources.controllers.OrderHistoryController">
+
+   <!-- ─── Page header ─── -->
+   <top>
+      <VBox style="-fx-background-color: #1a1a2e;" BorderPane.alignment="CENTER">
+         <padding><Insets bottom="12.0" left="20.0" top="12.0" /></padding>
+         <Label text="Order History" textFill="WHITE">
+            <font><Font size="20.0" /></font>
+         </Label>
+      </VBox>
+   </top>
+
+   <!-- ─── Main content: table (left) + details (right) ─── -->
+   <center>
+      <VBox spacing="10.0" BorderPane.alignment="CENTER">
+         <padding><Insets bottom="16.0" left="20.0" right="20.0" top="16.0" /></padding>
+
+         <!-- No-orders message (hidden when orders exist) -->
+         <Label fx:id="noOrdersLabel"
+                text="You have not placed any orders yet."
+                style="-fx-text-fill: #888; -fx-font-size: 14px;"
+                visible="false" />
+
+         <!-- Orders table -->
+         <TableView fx:id="ordersTable" prefHeight="280.0" prefWidth="840.0">
+            <columns>
+               <TableColumn fx:id="colOrderId" text="Order #"  prefWidth="70.0" />
+               <TableColumn fx:id="colDate"    text="Date"     prefWidth="180.0" />
+               <TableColumn fx:id="colItems"   text="Items"    prefWidth="60.0" />
+               <TableColumn fx:id="colTotal"   text="Total"    prefWidth="120.0" />
+               <TableColumn fx:id="colStatus"  text="Status"   prefWidth="100.0" />
+            </columns>
+            <VBox.margin><Insets /></VBox.margin>
+         </TableView>
+
+         <!-- Order detail panel (shown when a row is selected) -->
+         <Label text="Order Details:" style="-fx-font-weight: bold; -fx-font-size: 13px;" />
+         <TextArea fx:id="detailsArea"
+                   prefHeight="200.0" prefWidth="840.0"
+                   editable="false"
+                   wrapText="true"
+                   promptText="Click an order above to see its details."
+                   style="-fx-font-family: monospace; -fx-font-size: 12px;" />
+
+      </VBox>
+   </center>
+
+</BorderPane>

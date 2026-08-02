@@ -1,0 +1,261 @@
+-- ============================================================
+-- VDM-SL Formal Specification
+-- PAU Cafeteria Ordering System
+-- ============================================================
+--
+-- Java-to-VDM-SL Mapping:
+--
+--   User (role='customer')  --> CustomerId token
+--   User (role='manager')   --> ManagerId token
+--   MenuItem.id             --> MenuItemId token
+--   MenuItem                --> MenuItem record
+--   Cart (singleton)        --> carts : map CustomerId to Cart
+--   Cart                    --> map MenuItemId to nat (quantity)
+--   Order + OrderItem list  --> Order record (items map, total)
+--   MenuItem.category       --> Category enumeration
+--
+-- Observations:
+--   - The Java implementation uses 'double' for price; modelled as nat
+--     (smallest currency unit, e.g. kobo) per assignment convention.
+--   - The Java Cart singleton is generalised to a per-customer map.
+--   - Account balance and order status ('pending'/'completed') are
+--     infrastructure/UI concerns; excluded from this model.
+--   - Image path is excluded (presentation concern).
+--   - The implementation enforces qty <= stock when adding to cart
+--     (plus sign button) and again at checkout; both rules are captured.
+-- ============================================================
+
+module CafeteriaSystem
+
+exports all
+
+definitions
+
+-- ============================================================
+-- 1. TYPE DEFINITIONS
+-- ============================================================
+
+types
+
+  CustomerId = token;
+
+  ManagerId  = token;
+
+  MenuItemId = token;
+
+  Category = <Drinks> | <MainMeal> | <Swallow> | <Protein> | <Snacks>;
+
+  -- Invariant: price must be positive (enforced at AddMenuItem too)
+  MenuItem ::
+    id              : MenuItemId
+    name            : seq of char
+    category        : Category
+    price           : nat
+    quantityInStock : nat
+    description     : seq of char
+  inv mi == mi.price > 0;
+
+  -- A cart maps each menu item to a strictly positive ordered quantity.
+  -- Quantity of zero is not stored; removal sets no entry (item absent).
+  Cart = map MenuItemId to nat
+  inv cart == forall qty in set rng cart & qty > 0;
+
+  Order ::
+    customer : CustomerId
+    items    : map MenuItemId to nat
+    total    : nat
+  inv o == forall qty in set rng o.items & qty > 0;
+
+
+-- ============================================================
+-- 2. STATE DEFINITION
+-- ============================================================
+
+state Cafeteria of
+  registeredCustomers : set of CustomerId
+  registeredManagers  : set of ManagerId
+  menu                : map MenuItemId to MenuItem
+  carts               : map CustomerId to Cart
+  orders              : set of Order
+
+-- ============================================================
+-- 3. STATE INVARIANT
+-- ============================================================
+
+inv mk_Cafeteria(registeredCustomers, -, menu, carts, orders) ==
+  -- Only registered customers can have a cart
+  dom carts subset registeredCustomers
+  and
+  -- Every item referenced in any cart must exist on the menu
+  (forall cid in set dom carts &
+      dom carts(cid) subset dom menu)
+  and
+  -- Every placed order belongs to a registered customer
+  -- and references only items that exist on the menu
+  (forall o in set orders &
+      o.customer in set registeredCustomers
+      and
+      dom o.items subset dom menu)
+
+-- ============================================================
+-- 4. INITIAL STATE
+-- ============================================================
+
+init s == s = mk_Cafeteria(
+  {},       -- registeredCustomers: no customers yet
+  {},       -- registeredManagers:  no managers yet
+  {|->},    -- menu:                no items yet
+  {|->},    -- carts:               no carts yet
+  {}        -- orders:              no orders yet
+)
+
+-- ============================================================
+-- 5. HELPER FUNCTIONS
+-- ============================================================
+
+functions
+
+  -- Recursively sum price * quantity for every item in a cart.
+  -- The measure (card dom cart) guarantees termination.
+  ComputeTotal : Cart * map MenuItemId to MenuItem -> nat
+  ComputeTotal(cart, menuMap) ==
+    if cart = {|->}
+    then 0
+    else let mid in set dom cart in
+         cart(mid) * menuMap(mid).price
+         + ComputeTotal({m |-> cart(m) | m in set dom cart \ {mid}}, menuMap)
+  measure card dom cart;
+
+
+-- ============================================================
+-- 6. OPERATIONS
+-- ============================================================
+
+operations
+
+  -- ----------------------------------------------------------
+  -- RegisterCustomer
+  -- Precondition:  customer not already registered.
+  -- Postcondition: customer added; empty cart created for them.
+  -- ----------------------------------------------------------
+  RegisterCustomer(cid : CustomerId)
+  ext wr registeredCustomers : set of CustomerId
+      wr carts               : map CustomerId to Cart
+  pre  cid not in set registeredCustomers
+  post registeredCustomers = registeredCustomers~ union {cid}
+       and
+       carts = carts~ munion {cid |-> {|->}};
+
+
+  -- ----------------------------------------------------------
+  -- ViewMenu
+  -- Precondition:  none.
+  -- Postcondition: returns the current menu; no state change.
+  -- ----------------------------------------------------------
+  ViewMenu() r : map MenuItemId to MenuItem
+  ext rd menu : map MenuItemId to MenuItem
+  pre  true
+  post r = menu;
+
+
+  -- ----------------------------------------------------------
+  -- AddToCart
+  -- Precondition:
+  --   * customer is registered
+  --   * menu item exists
+  --   * qty > 0
+  --   * cumulative cart quantity does not exceed available stock
+  -- Postcondition: cart quantity for that item is increased by qty.
+  -- ----------------------------------------------------------
+  AddToCart(cid : CustomerId, mid : MenuItemId, qty : nat)
+  ext rd registeredCustomers : set of CustomerId
+      rd menu                : map MenuItemId to MenuItem
+      wr carts               : map CustomerId to Cart
+  pre  cid in set registeredCustomers
+       and mid in set dom menu
+       and qty > 0
+       and
+       (let currentQty : nat =
+              if mid in set dom carts(cid)
+              then carts(cid)(mid)
+              else 0
+        in currentQty + qty <= menu(mid).quantityInStock)
+  post
+    let currentQty : nat =
+          if mid in set dom carts~(cid)
+          then carts~(cid)(mid)
+          else 0
+    in
+    carts = carts~ ++ {cid |-> carts~(cid) ++ {mid |-> currentQty + qty}};
+
+
+  -- ----------------------------------------------------------
+  -- PlaceOrder
+  -- Precondition:
+  --   * customer is registered and has a non-empty cart
+  --   * every cart quantity does not exceed current stock
+  -- Postcondition:
+  --   * a new Order record (with computed total) is added to orders
+  --   * inventory is reduced by the quantities ordered
+  --   * customer's cart is cleared
+  -- ----------------------------------------------------------
+  PlaceOrder(cid : CustomerId)
+  ext rd registeredCustomers : set of CustomerId
+      wr menu                : map MenuItemId to MenuItem
+      wr carts               : map CustomerId to Cart
+      wr orders              : set of Order
+  pre  cid in set registeredCustomers
+       and cid in set dom carts
+       and carts(cid) <> {|->}
+       and
+       (forall mid in set dom carts(cid) &
+           carts(cid)(mid) <= menu(mid).quantityInStock)
+  post
+    let cart     : Cart                    = carts~(cid),
+        total    : nat                     = ComputeTotal(cart, menu~),
+        newOrder : Order                   = mk_Order(cid, cart, total)
+    in
+    -- The new order is recorded
+    orders = orders~ union {newOrder}
+    and
+    -- The customer's cart is cleared
+    carts  = carts~ ++ {cid |-> {|->}}
+    and
+    -- Stock levels are reduced by the quantities ordered
+    menu   = { mid |->
+                 if mid in set dom cart
+                 then mu(menu~(mid),
+                         quantityInStock |-> menu~(mid).quantityInStock - cart(mid))
+                 else menu~(mid)
+             | mid in set dom menu~ };
+
+
+  -- ----------------------------------------------------------
+  -- AddMenuItem
+  -- Precondition:
+  --   * caller is a registered manager
+  --   * item ID does not already exist on the menu
+  --   * price > 0
+  --   * stock >= 0
+  -- Postcondition: new MenuItem is added to the menu.
+  -- ----------------------------------------------------------
+  AddMenuItem(
+    mgrId : ManagerId,
+    mid   : MenuItemId,
+    name  : seq of char,
+    cat   : Category,
+    price : nat,
+    stock : nat,
+    desc  : seq of char)
+  ext rd registeredManagers : set of ManagerId
+      wr menu               : map MenuItemId to MenuItem
+  pre  mgrId in set registeredManagers
+       and mid not in set dom menu
+       and price > 0
+       and stock >= 0
+  post
+    let newItem = mk_MenuItem(mid, name, cat, price, stock, desc)
+    in
+    menu = menu~ munion {mid |-> newItem}
+
+end CafeteriaSystem

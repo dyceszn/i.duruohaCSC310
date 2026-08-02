@@ -22,3 +22,17 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+/week-1/nbproject/private/
+/FirstProject/nbproject/private/
+/FirstProject/build/
+/Week4/nbproject/private/
+/Week4/build/
+/Classwork1/nbproject/private/
+/Classwork1/build/
+/Week1/nbproject/private/
+/Week5/nbproject/private/
+/ControlStructures/nbproject/private/
+/ControlStructures/build/
+/HelloFX/nbproject/private/
+/HelloFX/build/
+/Week12/nbproject/private/

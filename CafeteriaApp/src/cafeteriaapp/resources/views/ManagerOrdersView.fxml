@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!--
+  Manager - Orders Management sub-view.
+  ManagerOrdersController loads all customer orders and lets the manager mark them completed.
+-->
+<BorderPane prefHeight="620.0" prefWidth="820.0"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cafeteriaapp.resources.controllers.ManagerOrdersController">
+
+   <!-- ─── Header ─── -->
+   <top>
+      <VBox style="-fx-background-color: #1a1a2e;" BorderPane.alignment="CENTER">
+         <padding><Insets bottom="10.0" left="16.0" top="10.0" /></padding>
+         <Label text="Orders Management" textFill="WHITE">
+            <font><Font size="18.0" /></font>
+         </Label>
+      </VBox>
+   </top>
+
+   <!-- ─── Orders table + detail panel ─── -->
+   <center>
+      <VBox spacing="10.0" BorderPane.alignment="CENTER">
+         <padding><Insets bottom="16.0" left="16.0" right="16.0" top="16.0" /></padding>
+
+         <!-- No-orders placeholder -->
+         <Label fx:id="noOrdersLabel"
+                text="No orders found."
+                style="-fx-text-fill: #888; -fx-font-size: 14px;"
+                visible="false" />
+
+         <!-- Orders table -->
+         <TableView fx:id="ordersTable" prefHeight="280.0" prefWidth="788.0">
+            <columns>
+               <TableColumn fx:id="colOrderId"  text="Order #"   prefWidth="70.0" />
+               <TableColumn fx:id="colCustomer" text="Customer"  prefWidth="160.0" />
+               <TableColumn fx:id="colDate"     text="Date"      prefWidth="170.0" />
+               <TableColumn fx:id="colTotal"    text="Total"     prefWidth="110.0" />
+               <TableColumn fx:id="colStatus"   text="Status"    prefWidth="100.0" />
+            </columns>
+         </TableView>
+
+         <!-- Action button -->
+         <Button text="✓ Mark as Completed" styleClass="success-btn"
+                 onAction="#handleMarkCompleted"
+                 prefHeight="36.0" prefWidth="200.0" />
+
+         <!-- Order detail text area -->
+         <Label text="Order Details:" style="-fx-font-weight: bold; -fx-font-size: 13px;" />
+         <TextArea fx:id="detailsArea"
+                   prefHeight="190.0" prefWidth="788.0"
+                   editable="false" wrapText="true"
+                   promptText="Click an order row to see its details."
+                   style="-fx-font-family: monospace; -fx-font-size: 12px;" />
+
+      </VBox>
+   </center>
+
+</BorderPane>
